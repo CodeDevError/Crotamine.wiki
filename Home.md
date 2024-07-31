@@ -1,174 +1,290 @@
-Welcome to the Crotamine wiki!
+**All Commands For Crotamine**
 
 
-Comprehensive Guide to Setting Up and Running a Python Socket.IO Server 🖥️👾
-Overview
-This tutorial will cover the following aspects:
 
-Introduction to Socket.IO
-Setting Up the Environment
-Creating the Server
-Developing a Client
-Running and Testing the Server
-Deep Dive into Code
-1. Introduction to Socket.IO
-Socket.IO is a library that enables real-time, bidirectional, and event-based communication between web clients and servers. It consists of two parts:
 
-A server-side library for Node.js, Python, Java, or other languages.
-A client-side library that runs in the browser.
-Use Cases:
 
-Real-time analytics
-Instant messaging
-Document collaboration
-2. Setting Up the Environment
-2.1. Prerequisites
-Ensure you have Python installed on your machine. You can download it from [python.org](https://www.python.org/).
+list_clients:
+Server: Lists all connected clients with their profiles.
+Client: N/A
 
-2.2. Install Dependencies
-Create a virtual environment and install the required libraries:
+connect :
+Server: Connects to a specific client by IP.
+Client: N/A
 
-bash
-Copy code
-# Create a virtual environment
-python -m venv venv
+disconnect:
+Server: Disconnects from the current client.
+Client: N/A
 
-# Activate the virtual environment
-# On Windows
-venv\Scripts\activate
+tasklist:
+Server: Requests the task list from the client.
+Client: Executes tasklist command and sends the output back.
 
-# On macOS/Linux
-source venv/bin/activate
+geolocate:
+Server: Requests geolocation information from the client.
+Client: Fetches geolocation data and sends it back.
 
-# Install python-socketio
-pip install python-socketio
+screenshare:
+Server: Initiates a screenshare session with the client.
+Client: Starts a screenshare session using vidstream.
 
-# Install eventlet (optional, but recommended for better performance)
-pip install eventlet
-3. Creating the Server
-We'll create a basic server using python-socketio.
+shell:
+Server: Opens an interactive shell with the client.
+Client: Executes shell commands and sends the output back.
 
-3.1. Directory Structure
-plaintext
-Copy code
-WebDev/
-│
-├── Server/
-│   ├── server.py
-│   ├── rat_server.py
-│   ├── __init__.py
-│   ├── file_commands.py
-│   ├── key_commands.py
-│   ├── simple_commands.py
-│   ├── system_commands.py
-│   ├── event_handlers.py
-3.2. server.py
-This is the main entry point of the server.
+drivers:
+Server: Requests a list of drivers from the client.
+Client: N/A (No implementation provided for drivers command)
 
-python
-Copy code
-# server.py
+setvalue:
+Server: Sets a registry value on the client.
+Client: Receives registry parameters and sets the value.
 
-from rat_server import RAT_SERVER
+delkey:
+Server: Deletes a registry key on the client.
+Client: Receives registry parameters and deletes the key.
 
-if __name__ == "__main__":
-    server = RAT_SERVER('127.0.0.1', 5000)
-    server.run()
-3.3. rat_server.py
-This file defines the RAT_SERVER class.
+createkey:
+Server: Creates a registry key on the client.
+Client: Receives registry parameters and creates the key.
 
-python
-Copy code
-# rat_server.py
+disableUAC:
+Server: Disables User Account Control on the client.
+Client: N/A (No implementation provided for disableUAC command)
 
-import socketio
-import eventlet
-from event_handlers import attach_handlers
+reboot:
+Server: Reboots the client machine.
+Client: Reboots the machine.
 
-class RAT_SERVER:
-    def __init__(self, host, port):
-        self.host = host
-        self.port = port
-        self.sio = socketio.Server()
-        self.app = socketio.WSGIApp(self.sio)
-        attach_handlers(self.sio)
+usbdrivers:
+Server: Requests a list of USB drivers from the client.
+Client: N/A (No implementation provided for usbdrivers command)
 
-    def run(self):
-        print(f"Starting server on {self.host}:{self.port}")
-        eventlet.wsgi.server(eventlet.listen((self.host, self.port)), self.app)
-3.4. event_handlers.py
-Attach event handlers for different socket events.
+volumeup:
+Server: Increases the volume on the client machine.
+Client: Sets the volume to maximum.
 
-python
-Copy code
-# event_handlers.py
+volumedown:
+Server: Decreases the volume on the client machine.
+Client: Sets the volume to minimum.
 
-def attach_handlers(sio):
-    @sio.event
-    def connect(sid, environ):
-        print('Client connected:', sid)
+monitors:
+Server: Requests monitor information from the client.
+Client: N/A (No implementation provided for monitors command)
 
-    @sio.event
-    def disconnect(sid):
-        print('Client disconnected:', sid)
+kill :
+Server: Kills a specific process on the client machine.
+Client: Terminates the specified process.
 
-    @sio.event
-    def message(sid, data):
-        print('Message from', sid, ':', data)
-        sio.send(sid, 'Message received')
-4. Developing a Client
-Create a simple client to connect to the server and send messages.
+extendrights:
+Server: Extends user rights on the client machine.
+Client: N/A (No implementation provided for extendrights command)
 
-4.1. client.py
-python
-Copy code
-# client.py
+turnoffmon:
+Server: Turns off the monitor on the client machine.
+Client: Turns off the display.
 
-import socketio
+turnonmon:
+Server: Turns on the monitor on the client machine.
+Client: N/A (No implementation provided for turnonmon command)
 
-sio = socketio.Client()
+setwallpaper:
+Server: Sets the desktop wallpaper on the client machine.
+Client: N/A (No implementation provided for setwallpaper command)
 
-@sio.event
-def connect():
-    print('Connected to server')
+keyscan_start:
+Server: Starts a keylogger on the client machine.
+Client: Starts keylogging and saves keystrokes to a file.
 
-@sio.event
-def disconnect():
-    print('Disconnected from server')
+send_logs:
+Server: Requests keylogger logs from the client.
+Client: N/A (No implementation provided for send_logs command)
 
-@sio.event
-def message(data):
-    print('Message from server:', data)
+stop_keylogger:
+Server: Stops the keylogger on the client machine.
+Client: N/A (No implementation provided for stop_keylogger command)
 
-if __name__ == "__main__":
-    sio.connect('http://127.0.0.1:5000')
-    sio.send('Hello, Server!')
-    sio.wait()
-5. Running and Testing the Server
-5.1. Start the Server
-bash
-Copy code
-python server.py
-5.2. Run the Client
-In another terminal or script, run:
+delfile :
+Server: Deletes a specific file on the client machine.
+Client: Deletes the specified file.
 
-bash
-Copy code
-python client.py
-6. Deep Dive into Code
-6.1. RAT_SERVER Class
-Initialization: Sets up the host, port, and initializes the Socket.IO server and WSGI app.
-Run Method: Starts the server using eventlet.
-6.2. Event Handlers
-Connect: Triggered when a client connects.
-Disconnect: Triggered when a client disconnects.
-Message: Handles incoming messages from clients.
-6.3. Client
-Connect: Connects to the server and prints a message upon successful connection.
-Disconnect: Prints a message when disconnected from the server.
-Message: Handles messages received from the server.
-6.4. Additional Files
-The other files (file_commands.py, key_commands.py, simple_commands.py, system_commands.py) can contain additional functionalities and commands specific to your application's requirements.
+createfile :
+Server: Creates a specific file on the client machine.
+Client: Creates the specified file.
 
-Conclusion
-By following this tutorial, you should have a working Socket.IO server and client in Python. This setup allows real-time communication between the server and multiple clients, opening up a wide range of possibilities for real-time applications.
+ipconfig:
+Server: Requests IP configuration from the client.
+Client: Sends IP configuration details back.
+
+writein :
+Server: Writes text into a specific file on the client machine.
+Client: N/A (No implementation provided for writein command)
+
+sendmessage:
+Server: Sends a message box to the client machine.
+Client: Displays the message box with provided text and title.
+
+profilepswd :
+Server: Requests password profile information from the client.
+Client: Sends the password profile information back.
+
+profiles:
+Server: Requests profiles information from the client.
+Client: N/A (No implementation provided for profiles command)
+
+cpu_cores:
+Server: Requests CPU core information from the client.
+Client: N/A (No implementation provided for cpu_cores command)
+
+cd :
+Server: Changes the current directory on the client machine.
+Client: Changes the directory and sends the current directory back.
+
+cd ..:
+Server: Changes to the parent directory on the client machine.
+Client: Changes to the parent directory and sends the current directory back.
+
+::
+Server: Changes to the specified drive on the client machine.
+Client: Changes to the specified drive and sends the current directory back.
+
+dir:
+Server: Lists the contents of the current directory on the client machine.
+Client: Lists directory contents and sends them back.
+
+portscan:
+Server: Performs a port scan on the client machine.
+Client: N/A (No implementation provided for portscan command)
+
+systeminfo:
+Server: Requests system information from the client.
+Client: Sends system information back.
+
+localtime:
+Server: Requests local time from the client machine.
+Client: N/A (No implementation provided for localtime command)
+
+abspath :
+Server: Requests the absolute path of a file on the client machine.
+Client: N/A (No implementation provided for abspath command)
+
+readfile :
+Server: Reads a specific file on the client machine.
+Client: Reads the file and sends its content back.
+
+disable --keyboard:
+Server: Disables the keyboard on the client machine.
+Client: Disables the keyboard input.
+
+disable --mouse:
+Server: Disables the mouse on the client machine.
+Client: Disables the mouse input.
+
+disable --all:
+Server: Disables both keyboard and mouse on the client machine.
+Client: Disables both keyboard and mouse input.
+
+enable --all:
+Server: Enables both keyboard and mouse on the client machine.
+Client: Enables both keyboard and mouse input.
+
+enable --keyboard:
+Server: Enables the keyboard on the client machine.
+Client: Enables the keyboard input.
+
+enable --mouse:
+Server: Enables the mouse on the client machine.
+Client: Enables the mouse input.
+
+browser :
+Server: Opens a browser with a specific query on the client machine.
+Client: Opens the browser with the provided query.
+
+cp :
+Server: Copies a file from source to destination on the client machine.
+Client: Copies the specified file.
+
+mv :
+Server: Moves a file from source to destination on the client machine.
+Client: Moves the specified file.
+
+editfile :
+Server: Edits a specific file on the client machine.
+Client: N/A (No implementation provided for editfile command)
+
+mkdir :
+Server: Creates a directory on the client machine.
+Client: Creates the specified directory.
+
+rmdir :
+Server: Removes a directory on the client machine.
+Client: Removes the specified directory.
+
+searchfile :
+Server: Searches for a file on the client machine.
+Client: N/A (No implementation provided for searchfile command)
+
+curpid:
+Server: Requests the current process ID from the client machine.
+Client: Sends the current process ID back.
+
+sysinfo:
+Server: Requests system information from the client machine.
+Client: Sends system information back.
+
+pwd:
+Server: Requests the current working directory from the client machine.
+Client: Sends the current working directory back.
+
+screenshare:
+Server: Initiates a screenshare session with the client.
+Client: Starts a screenshare session using vidstream.
+
+webcam:
+Server: Initiates a webcam session with the client.
+Client: Starts a webcam session using vidstream.
+
+breakstream:
+Server: Stops the current streaming session.
+Client: Stops the current streaming session.
+
+startfile :
+Server: Starts (opens) a specific file on the client machine.
+Client: Opens the specified file.
+
+download :
+Server: Downloads a file from the client machine.
+Client: Sends the specified file to the server.
+
+upload:
+Server: Uploads a file to the client machine.
+Client: Receives the uploaded file.
+
+disabletaskmgr:
+Server: Disables the task manager on the client machine.
+Client: Continuously hides the task manager window.
+
+enabletaskmgr:
+Server: Enables the task manager on the client machine.
+Client: N/A (No implementation provided for enabletaskmgr command)
+
+isuseradmin:
+Server: Checks if the client is running as an administrator.
+Client: N/A (No implementation provided for isuseradmin command)
+
+help:
+Server: Displays a help banner.
+Client: N/A
+
+screenshot:
+Server: Requests a screenshot from the client machine.
+Client: Captures a screenshot and sends it back.
+
+webcam_snap:
+Server: Requests a webcam snapshot from the client machine.
+Client: Captures a webcam snapshot and sends it back.
+
+Notes:
+Commands such as disableUAC, drivers, usbdrivers, monitors, extendrights, turnonmon, send_logs, stop_keylogger, writein, profiles, cpu_cores, portscan, localtime, abspath, searchfile, editfile, enabletaskmgr, isuseradmin have no implementation in the provided client.py.
+Some commands (setwallpaper, keyscan_start, send_logs, stop_keylogger, enable --all, enable --keyboard, enable --mouse, cp, mv, editfile, searchfile) are listed but have no implementation in either the server.py or client.py.
+
